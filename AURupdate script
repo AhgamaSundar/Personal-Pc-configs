@@ -1,0 +1,30 @@
+#Place this script inside the folder where all the git clones of AURs reside and run the script 
+
+files=(*/)
+
+echo "enter the root password to install the updated packages"
+sudo -v
+
+#extending the root time 
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &:
+for f in "${files[@]}";do
+	echo "$f"
+	cd "$f"|| continue
+	output=$(git pull 2>&1)
+	
+
+	if [ $? -ne 0 ]; then
+	  echo "error occured during git pull"
+	elif [[ "$output" == *"Already up to date."* ]] ;then
+	  echo "skipping upto date package"
+	else
+	makepkg -si --noconfirm
+	  echo "pulled and updating"
+
+	fi
+	cd ..
+
+	 
+	
+	
+done
